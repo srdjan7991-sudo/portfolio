@@ -23,7 +23,7 @@ Run the Hero tests for the localized heading and CTA links, route previews, queu
 npm test -- src/features/hero/Hero.test.tsx
 ```
 
-Run the Living Architecture browser tests for the five scroll poses, pointer movement, phone layout, direct links, and the fallback on context loss.
+Run the Living Architecture browser tests for the five scroll poses, pointer movement, mobile admin layout, fragment navigation during renderer loading, and the fallback on context loss.
 
 ```sh
 npm run test:browser -- browser-tests/living-architecture.pw.mjs

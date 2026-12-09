@@ -8,6 +8,8 @@ test.use({
 const track = page => page.locator('[data-living-architecture]')
 const stage = page => track(page).locator('[data-architecture-stage]')
 const canvas = page => stage(page).locator('canvas')
+const artwork = page => canvas(page).screenshot({ style: '[data-architecture-canvas] { background: #808080 !important; }' })
+const rendererAsset = '**/playArchitecture-*.js'
 
 async function seek(page, progress) {
   await track(page).evaluate((element, point) => {
@@ -27,6 +29,19 @@ async function openScene(page) {
   await track(page).scrollIntoViewIfNeeded()
   await expect(track(page)).toHaveAttribute('data-renderer', 'webgl')
   await expect(canvas(page)).toBeVisible()
+}
+
+async function holdRenderer(page) {
+  let resume
+  const delay = new Promise(resolve => { resume = resolve })
+  await page.route(rendererAsset, async route => {
+    await delay
+    await route.continue()
+  })
+  const request = page.waitForRequest(rendererAsset)
+  await page.goto('./', { waitUntil: 'domcontentloaded' })
+  await request
+  return resume
 }
 
 test('renders five different, reversible frames while the stage stays in view', async ({ page }) => {
@@ -55,30 +70,36 @@ test('the pointer changes the artwork while keeping the scroll phase and settles
   await page.setViewportSize({ width: 1440, height: 930 })
   await openScene(page)
   await seek(page, 0.07)
-  const neutral = await canvas(page).screenshot()
+  const neutral = await artwork(page)
   const art = await canvas(page).boundingBox()
   await page.mouse.move(art.x + art.width * 0.88, art.y + art.height * 0.28)
-  await expect.poll(async () => (await canvas(page).screenshot()).equals(neutral)).toBe(false)
+  await expect.poll(async () => (await artwork(page)).equals(neutral)).toBe(false)
   await expect(track(page)).toHaveAttribute('data-phase', '0')
   await page.mouse.move(90, 36)
-  await expect.poll(async () => (await canvas(page).screenshot()).equals(neutral)).toBe(true)
+  await expect.poll(async () => (await artwork(page)).equals(neutral)).toBe(true)
 })
 
 test('reframes across the target widths, themes and languages without clipping its controls', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await openScene(page)
+  await seek(page, 0.58)
+  const lightFrame = await artwork(page)
   const opening = await page.locator('h1').innerText()
   await page.getByRole('switch', { name: 'Dark theme' }).click()
+  await expect.poll(async () => (await artwork(page)).equals(lightFrame)).toBe(false)
   await page.getByRole('switch', { name: 'EN / SR, Serbian language' }).click()
   await expect(page.locator('html')).toHaveAttribute('lang', 'sr')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await expect(page.locator('h1')).not.toHaveText(opening)
   await expect(track(page).getByRole('heading')).toHaveText('Živa arhitektura')
-  for (const width of [1440, 1280, 1024, 768, 390, 320]) {
+  for (const [index, width] of [1440, 1280, 1024, 768, 390, 320].entries()) {
     await page.setViewportSize({ width, height: 900 })
-    await seek(page, 0.58)
-    await expect(track(page)).toHaveAttribute('data-phase', '2')
-    await expect(track(page).getByText('Povezivanje', { exact: true })).toBeVisible()
+    const connection = index % 2 === 1
+    await seek(page, connection ? 0.58 : 0.34)
+    await expect(track(page)).toHaveAttribute('data-phase', connection ? '2' : '1')
+    await expect(track(page).getByText(connection ? 'Povezivanje' : 'Sastavljanje', { exact: true })).toBeVisible()
+    await expect(canvas(page)).toBeVisible()
+    await expect.poll(() => canvas(page).evaluate(node => node.width === node.clientWidth && node.height === node.clientHeight)).toBe(true)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
     const link = await track(page).getByRole('link').boundingBox()
     const box = await stage(page).boundingBox()
@@ -86,6 +107,67 @@ test('reframes across the target widths, themes and languages without clipping i
     expect(link.x + link.width).toBeLessThan(box.x + box.width)
     expect(link.y + link.height).toBeLessThan(box.y + box.height)
   }
+})
+
+for (const [name, fragment] of [
+  ['View selected work', 'work'],
+  ['Get in touch', 'contact'],
+  ['Explore the interface', 'living-application'],
+]) {
+  test(`preserves the ${name} destination while the renderer is loading`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 930 })
+    const resume = await holdRenderer(page)
+    const bundle = page.waitForResponse(rendererAsset)
+    try {
+      const link = page.getByRole('link', { name, exact: true })
+      if (fragment === 'work') {
+        await link.evaluate(element => {
+          scrollTo({ top: 160, behavior: 'instant' })
+          element.click()
+        })
+      } else {
+        await link.press('Enter')
+      }
+    } finally {
+      resume()
+    }
+    await bundle
+    await expect(page).toHaveURL(new RegExp('#' + fragment + '$'))
+    const destination = page.locator('#' + fragment)
+    await expect(destination).toBeFocused()
+    await expect(destination).toBeInViewport()
+    await expect(track(page)).toHaveAttribute('data-renderer', 'static')
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
+    await expect(track(page)).toHaveAttribute('data-renderer', 'webgl')
+  })
+}
+
+test('renders when a visitor returns to the scene before the module finishes loading', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 930 })
+  const resume = await holdRenderer(page)
+  try {
+    await page.getByRole('link', { name: 'View selected work', exact: true }).press('Enter')
+    await expect(page.locator('#work')).toBeInViewport()
+    await expect(stage(page)).not.toBeInViewport()
+    await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
+    await expect(stage(page)).toBeInViewport()
+  } finally {
+    resume()
+  }
+  await expect(canvas(page)).toBeVisible()
+  await seek(page, 0.34)
+  await expect(track(page)).toHaveAttribute('data-phase', '1')
+})
+
+test('enables the scene when scrolling back from navigation below it', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('./#work')
+  await expect(page.locator('#work')).toBeFocused()
+  await expect(track(page)).toHaveAttribute('data-renderer', 'static')
+  await page.getByRole('navigation').getByRole('link', { name: 'Contact', exact: true }).click()
+  await expect(page.locator('#contact')).toBeInViewport()
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
+  await expect(track(page)).toHaveAttribute('data-renderer', 'webgl')
 })
 
 test('reduced motion and unavailable WebGL both display the still artwork without a pinned run', async ({ page }) => {
@@ -107,6 +189,7 @@ test('reduced motion and unavailable WebGL both display the still artwork withou
   await expect(track(page)).toHaveAttribute('data-renderer', 'static')
   await expect(stage(page)).toHaveCSS('position', 'relative')
   await expect(stage(page)).toBeInViewport({ ratio: 0.7 })
+  expect(await canvas(page).evaluate(node => [node.width, node.height])).toEqual([1, 1])
 
   await page.addInitScript(() => {
     const getContext = HTMLCanvasElement.prototype.getContext
@@ -164,5 +247,39 @@ test.describe('touch layout', () => {
     const heading = page.locator('#living-application')
     await expect(heading).toBeInViewport()
     await expect(page).toHaveURL(/#living-application$/)
+  })
+
+  test('pins the scene below the signed-in header and keeps it visible in edit mode', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 600 })
+    const origin = 'https://portfolio.test'
+    await page.route(origin + '/**', async route => {
+      const url = new URL(route.request().url())
+      const order = ['work', 'skills', 'expertise', 'experience', 'education', 'contact']
+      if (url.pathname === '/api/auth/refresh') {
+        return route.fulfill({ json: { accessToken: 'test-session', expiresAt: new Date(Date.now() + 600_000).toISOString() } })
+      }
+      if (url.pathname === '/api/auth/me') return route.fulfill({ json: { id: 'test-admin', email: null, role: 'Admin' } })
+      if (url.pathname === '/api/sections/order') return route.fulfill({ json: { keys: order } })
+      if (url.pathname.startsWith('/api/')) return route.fulfill({ status: 401 })
+      const asset = new URL(url.pathname + url.search, process.env.PORTFOLIO_TEST_AUTH_PREVIEW_URL)
+      return route.fulfill({ response: await route.fetch({ url: asset.href, maxRedirects: 0 }) })
+    })
+    await page.goto(origin + '/portfolio/')
+    const editing = page.getByRole('button', { name: 'Editing mode' })
+    await expect(editing).toBeVisible()
+    await expect(track(page)).toHaveAttribute('data-renderer', 'webgl')
+    await seek(page, 0.34)
+    const fits = () => stage(page).evaluate(node => {
+      const head = document.querySelector('header').getBoundingClientRect()
+      const view = node.getBoundingClientRect()
+      return view.top >= head.bottom && view.bottom <= innerHeight
+    })
+    await expect.poll(fits).toBe(true)
+    await editing.tap()
+    await expect(page.locator('.portfolio-admin-toolbar')).toHaveAttribute('data-reordering')
+    await expect.poll(fits).toBe(true)
+    await seek(page, 0.58)
+    await expect(track(page)).toHaveAttribute('data-phase', '2')
+    await expect.poll(fits).toBe(true)
   })
 })

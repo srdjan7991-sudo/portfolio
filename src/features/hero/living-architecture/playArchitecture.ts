@@ -4,9 +4,14 @@ import { createArchitectureFrame, phaseAt, sampleArchitecture } from './sceneTim
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value))
 
+export type ArchitecturePlayback = {
+  setNearby(nearby: boolean): void
+  dispose(keepSceneInView?: boolean): void
+}
+
 export function playArchitecture(
   track: HTMLElement, stage: HTMLElement, canvas: HTMLCanvasElement, onFailure: () => void,
-) {
+): ArchitecturePlayback | undefined {
   const created = createArchitectureRenderer(canvas)
   if (!created) return
   const renderer = created
@@ -29,9 +34,22 @@ export function playArchitecture(
   let paintedPhase = 0
   let pinnedScroll = -1
   let stopped = false
+  let nearby = true
 
   function schedule() {
-    if (!stopped && !frame) frame = requestAnimationFrame(paint)
+    if (nearby && !stopped && !frame) frame = requestAnimationFrame(paint)
+  }
+
+  function setNearby(next: boolean) {
+    nearby = next
+    if (nearby) {
+      schedule()
+    } else {
+      cancelAnimationFrame(frame)
+      frame = 0
+      lastTime = 0
+      pinnedScroll = -1
+    }
   }
 
   function measure() {
@@ -133,6 +151,8 @@ export function playArchitecture(
   track.dataset.renderer = 'webgl'
   const sizeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : undefined
   sizeObserver?.observe(stage)
+  const header = document.querySelector('header')
+  if (header) sizeObserver?.observe(header)
   const themeObserver = new MutationObserver(readTheme)
   themeObserver.observe(document.documentElement, { attributeFilter: ['data-theme'] })
   window.addEventListener('scroll', schedule, { passive: true })
@@ -144,7 +164,7 @@ export function playArchitecture(
   canvas.addEventListener('webglcontextlost', onFailure)
   schedule()
 
-  return (keepSceneInView = false) => {
+  function dispose(keepSceneInView = false) {
     const viewAnchor = keepSceneInView && pinnedScroll >= 0 && Math.abs(scrollY - pinnedScroll) < 2
       ? track.getBoundingClientRect().top + scrollY - pinTop
       : undefined
@@ -164,6 +184,10 @@ export function playArchitecture(
     track.dataset.phase = '0'
     track.removeAttribute('data-frame-ready')
     track.style.removeProperty('--scene-progress')
+    canvas.width = 1
+    canvas.height = 1
     if (viewAnchor !== undefined) window.scrollTo({ top: viewAnchor, behavior: 'instant' })
   }
+
+  return { setNearby, dispose }
 }

@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import type { RefObject } from 'react'
+import type { ArchitecturePlayback } from './playArchitecture'
 
 const navigationClearance = 90
 const preloadDistance = 120
@@ -13,6 +14,7 @@ export function useArchitectureScene(ref: RefObject<HTMLElement | null>) {
     const canvas = track.querySelector<HTMLCanvasElement>('[data-architecture-canvas]')
     if (!stage || !canvas) return
     const elements = { track, stage, canvas }
+    const header = document.querySelector('header')
 
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')
     if (!reduced) return
@@ -20,26 +22,54 @@ export function useArchitectureScene(ref: RefObject<HTMLElement | null>) {
     let disposed = false
     let failed = false
     let loading = false
-    let release: ((keepSceneInView?: boolean) => void) | undefined
+    let navigationScroll: number | undefined
+    let playback: ArchitecturePlayback | undefined
+
+    function isAfterScene(hash: string) {
+      const target = document.getElementById(hash.slice(1))
+      return Boolean(target && !elements.track.contains(target) &&
+        (elements.track.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING))
+    }
+
+    function onFragmentLink(event: MouseEvent) {
+      if (reduced.matches || playback || event.defaultPrevented || event.button !== 0 ||
+        event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+      const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[href^="#"]') : null
+      if (link && isAfterScene(link.hash) && elements.stage.getBoundingClientRect().bottom > navigationClearance) {
+        navigationScroll = window.scrollY
+      }
+    }
+
+    function onScroll() {
+      if (navigationScroll === undefined) return
+      const position = window.scrollY
+      if (position < navigationScroll - 1) {
+        navigationScroll = undefined
+        void prepare()
+      } else {
+        navigationScroll = Math.max(navigationScroll, position)
+      }
+    }
 
     function fallback() {
       failed = true
-      release?.(true)
-      release = undefined
+      playback?.dispose(true)
+      playback = undefined
       elements.track.dataset.renderer = 'fallback'
     }
 
     async function prepare() {
-      if (!nearby || disposed || reduced.matches || loading || failed || release) return
+      if (!nearby || disposed || reduced.matches || loading || failed || playback || navigationScroll !== undefined) return
       loading = true
       try {
         const { playArchitecture } = await import('./playArchitecture')
         const view = elements.stage.getBoundingClientRect()
-        // A deep link to the interface can leave the illustration behind the fixed navigation.
-        if (!disposed && !reduced.matches && nearby &&
-          view.bottom > navigationClearance && view.top < innerHeight + preloadDistance) {
-          release = playArchitecture(elements.track, elements.stage, elements.canvas, fallback)
-          if (!release) fallback()
+        const headerBottom = Math.max(navigationClearance, header?.getBoundingClientRect().bottom ?? 0)
+        // Keep the downstream layout stable while a fragment link crosses the scene.
+        if (!disposed && !reduced.matches && nearby && navigationScroll === undefined &&
+          view.bottom > headerBottom && view.top < innerHeight + preloadDistance) {
+          playback = playArchitecture(elements.track, elements.stage, elements.canvas, fallback)
+          if (!playback) fallback()
         }
       } catch {
         if (!disposed) fallback()
@@ -50,8 +80,9 @@ export function useArchitectureScene(ref: RefObject<HTMLElement | null>) {
 
     function onPreferenceChange() {
       if (reduced.matches) {
-        release?.(true)
-        release = undefined
+        navigationScroll = undefined
+        playback?.dispose(true)
+        playback = undefined
       } else {
         void prepare()
       }
@@ -60,7 +91,10 @@ export function useArchitectureScene(ref: RefObject<HTMLElement | null>) {
     let proximity: IntersectionObserver | undefined
     try {
       proximity = new IntersectionObserver(([entry]) => {
-        nearby = Boolean(entry?.isIntersecting)
+        const next = Boolean(entry?.isIntersecting)
+        if (!next && (nearby || (entry && entry.boundingClientRect.bottom <= navigationClearance))) navigationScroll = undefined
+        nearby = next
+        playback?.setNearby(next)
         void prepare()
       }, { rootMargin: `-${navigationClearance}px 0px ${preloadDistance}px` })
       proximity.observe(stage)
@@ -69,12 +103,16 @@ export function useArchitectureScene(ref: RefObject<HTMLElement | null>) {
       return
     }
     reduced.addEventListener('change', onPreferenceChange)
+    document.addEventListener('click', onFragmentLink)
+    window.addEventListener('scroll', onScroll, { passive: true })
 
     return () => {
       disposed = true
       proximity.disconnect()
       reduced.removeEventListener('change', onPreferenceChange)
-      release?.()
+      document.removeEventListener('click', onFragmentLink)
+      window.removeEventListener('scroll', onScroll)
+      playback?.dispose()
     }
   }, [ref])
 }
