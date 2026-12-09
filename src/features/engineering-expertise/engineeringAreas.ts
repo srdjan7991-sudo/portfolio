@@ -8,6 +8,8 @@ export const engineeringAreas = {
 
 export type EngineeringArea = keyof typeof engineeringAreas
 export type EngineeringConcept = (typeof engineeringAreas)[EngineeringArea][number]
+export const frontendLabs = ['responsive', 'performance'] as const
+export type FrontendLab = (typeof frontendLabs)[number]
 export const engineeringAreaIds = Object.keys(engineeringAreas) as EngineeringArea[]
 
 export const engineeringTools: Record<EngineeringArea, readonly string[]> = {

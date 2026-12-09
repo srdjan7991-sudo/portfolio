@@ -1,0 +1,332 @@
+.lab {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.8rem;
+  margin-block-start: 1rem;
+  padding: clamp(0.75rem, 2.5vw, 1.25rem);
+  border: 1px solid var(--line-glass);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.header h6 {
+  margin: 0 0 0.25rem;
+  font-size: clamp(1.05rem, 2.1vw, 1.35rem);
+  letter-spacing: -0.025em;
+}
+
+.header p,
+.note,
+.methods p {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.console {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.controlGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.5rem;
+}
+
+.control {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 0.65rem;
+  padding: 0.45rem 0.65rem 0.25rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 0.5rem;
+  background: var(--surface-subtle);
+  font-size: 0.79rem;
+}
+
+.control label {
+  font-weight: 650;
+}
+
+.value {
+  margin-inline-start: auto;
+  color: var(--muted);
+  font: 0.72rem var(--mono);
+}
+
+.control input {
+  flex: 1 0 100%;
+  min-inline-size: 0;
+  min-block-size: 2rem;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.control input:disabled {
+  cursor: default;
+}
+
+.probe,
+.trace {
+  position: relative;
+  border: 1px solid var(--line-soft);
+  border-radius: 0.35rem;
+  background: var(--surface-subtle);
+}
+
+.probe {
+  block-size: 1.45rem;
+  overflow: clip;
+  background-image: linear-gradient(90deg, var(--line-soft) 1px, transparent 1px);
+  background-size: 10% 100%;
+}
+
+.sweep,
+.cursor {
+  position: absolute;
+  inset-block: 0;
+}
+
+.sweep {
+  inline-size: 100%;
+  transform: translateX(calc(var(--sweep-position, 0%) - 100%));
+  opacity: 0;
+  background: linear-gradient(90deg, transparent 91%, var(--accent-soft) 99%, var(--accent) 100%);
+}
+
+.cursor {
+  inset-inline-start: clamp(3px, var(--probe-position), 100% - 3px);
+  inline-size: 2px;
+  transform: translateX(-50%);
+  background: var(--accent);
+}
+
+.cursor::before {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: 0.4rem;
+  block-size: 0.4rem;
+  border: 1px solid var(--surface);
+  border-radius: 1px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: var(--accent);
+  content: '';
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.actions button {
+  min-block-size: 2rem;
+}
+
+.actions button[aria-disabled='true'] {
+  opacity: 0.58;
+  cursor: default;
+}
+
+.status {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 0.75rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.status strong {
+  color: var(--ink);
+}
+
+.status strong[data-match='false'] {
+  color: var(--danger-text);
+}
+
+.lanes {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.axis {
+  display: flex;
+  justify-content: space-between;
+  margin-inline: 0.65rem;
+  color: var(--muted);
+  font: 0.69rem var(--mono);
+}
+
+.axis[data-ready='false'] {
+  visibility: hidden;
+}
+
+.lane {
+  min-inline-size: 0;
+  padding: 0.55rem 0.65rem 0.65rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 0.5rem;
+  background: var(--surface-subtle);
+}
+
+.lane[data-active='true'] {
+  border-color: var(--accent-edge);
+}
+
+.laneHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.15rem 0.6rem;
+  margin-block-end: 0.4rem;
+  font-size: 0.82rem;
+}
+
+.laneHeader span {
+  color: var(--muted);
+  font: 0.68rem var(--mono);
+}
+
+.trace {
+  display: grid;
+  gap: 0.18rem;
+  padding-block: 0.32rem;
+  overflow: clip;
+  background-color: var(--surface);
+  background-image: linear-gradient(90deg, transparent calc(100% - 1px), var(--line-soft) calc(100% - 1px));
+  background-size: 25% 100%;
+}
+
+.durationLine,
+.frames {
+  position: relative;
+  block-size: 0.32rem;
+}
+
+.durationLine span,
+.frames span {
+  position: absolute;
+  inset-block: 0;
+}
+
+.durationLine span {
+  inset-inline-start: 0;
+  border-start-end-radius: 2px;
+  border-end-end-radius: 2px;
+}
+
+.elapsedLine,
+.legend span:nth-child(1)::before {
+  border: 1px solid var(--accent-edge);
+  background: repeating-linear-gradient(135deg, transparent 0 2px, var(--accent-soft) 2px 4px);
+}
+
+.computeLine,
+.legend span:nth-child(2)::before {
+  background: var(--accent);
+}
+
+.frames span,
+.legend span:nth-child(3)::before {
+  background: var(--muted);
+}
+
+.frames {
+  block-size: 0.22rem;
+}
+
+.frames span {
+  border-inline-end: 1px solid var(--surface);
+  opacity: 0.67;
+}
+
+.frames span[data-alternate='true'] {
+  opacity: 0.42;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr));
+  gap: 0.45rem 0.65rem;
+  margin-block: 0.5rem 0;
+}
+
+.metrics dt {
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.25;
+}
+
+.metrics dd {
+  margin-inline-start: 0;
+  font: 0.76rem/1.55 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.8rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.legend span::before {
+  inline-size: 0.6rem;
+  block-size: 0.3rem;
+  border-radius: 2px;
+  content: '';
+}
+
+.methods {
+  padding-block-start: 0.55rem;
+  border-block-start: 1px solid var(--line-soft);
+  font-size: 0.78rem;
+}
+
+.methods summary {
+  width: fit-content;
+  cursor: pointer;
+  font-weight: 650;
+}
+
+.methods p {
+  max-inline-size: 68ch;
+  margin-block-start: 0.35rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sweep[data-active='true'] {
+    opacity: 0.75;
+  }
+
+  .lane {
+    transition: border-color var(--quick) var(--ease-out);
+  }
+
+  .lane[data-measured='true'] .durationLine span,
+  .lane[data-measured='true'] .frames {
+    transform-origin: left;
+    animation: trace-reveal 320ms var(--ease-out) both;
+  }
+
+  .durationLine span {
+    transition: inline-size 320ms var(--ease-out);
+  }
+}
+
+@keyframes trace-reveal {
+  from { transform: scaleX(0); }
+}

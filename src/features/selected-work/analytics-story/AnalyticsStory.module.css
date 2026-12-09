@@ -1,0 +1,285 @@
+.story {
+  --story-quality: var(--accent);
+  --story-utilization: var(--quiet);
+  --story-operations: var(--accent-edge);
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+  margin-block-start: clamp(0.7rem, 2vw, 1.55rem);
+  padding-block-start: clamp(1.25rem, 3vw, 2.25rem);
+  border-block-start: 1px solid var(--line);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.9rem 2rem;
+  margin-block-end: clamp(1rem, 2.5vw, 1.8rem);
+}
+
+.header h4 {
+  margin: 0.18em 0;
+  color: var(--ink);
+  font-size: clamp(1.55rem, 3.5vw, 2.8rem);
+  font-weight: 570;
+  letter-spacing: -0.055em;
+  line-height: 1.09;
+  scroll-margin-block-start: 1.25rem;
+}
+
+.story .source,
+.story .scrollHint {
+  color: var(--accent);
+  font: 0.68rem/1.45 var(--mono);
+  letter-spacing: 0.035em;
+}
+
+.story .intro {
+  max-inline-size: 64ch;
+  color: var(--muted);
+  font-size: 0.93rem;
+}
+
+.skip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-block-size: 2.75rem;
+  color: var(--accent);
+  font-size: 0.83rem;
+  font-weight: 590;
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+}
+
+.skip:hover { color: var(--accent-hover); }
+
+.track { min-inline-size: 0; }
+
+.chapters {
+  display: grid;
+  gap: 1.15rem;
+  margin: 0;
+  padding: 0;
+}
+
+.chapter {
+  position: relative;
+  display: block;
+  min-inline-size: 0;
+  padding-inline-start: 0.85rem;
+  border-inline-start: 1px solid var(--line);
+}
+
+.chapter h5 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 0.96rem;
+  font-weight: 640;
+  line-height: 1.25;
+}
+
+.story .chapter > p {
+  margin-block-start: 0.26rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.chapterAccent {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: -1px;
+  inline-size: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.staticCard, .plotCard, .comparison {
+  min-inline-size: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.staticCard, .plotCard {
+  padding: clamp(0.48rem, 1.8vw, 1rem);
+}
+
+.chapter > :is(.staticCard, .plotCard, .comparison) { margin-block-start: 0.7rem; }
+
+.coverageTable {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--ink);
+  font: 0.73rem/1.35 var(--mono);
+}
+
+.coverageTable :is(th, td) {
+  padding: 0.44rem 0.2rem;
+  border-block-end: 1px solid var(--line-soft);
+  text-align: center;
+}
+
+.coverageTable th:first-child { text-align: start; }
+.coverageTable tr:last-child td, .coverageTable tbody tr:last-child th { border-block-end: 0; }
+.coverageTable td[data-missing='true'] {
+  outline: 1px dashed var(--control-edge);
+  outline-offset: -0.22rem;
+  color: var(--quiet);
+}
+
+.plotCard {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  background:
+    linear-gradient(0deg, var(--surface), color-mix(in srgb, var(--surface) 92%, var(--accent-soft))),
+    var(--surface);
+}
+
+.plotCard svg { display: block; inline-size: 100%; block-size: auto; }
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.9rem;
+  margin: 0;
+  padding: 0;
+  color: var(--muted);
+  font: 0.68rem/1.4 var(--mono);
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.32rem;
+}
+
+.legend li::before {
+  flex: none;
+  inline-size: 0.68rem;
+  block-size: 0.54rem;
+  border: 1px solid var(--story-quality);
+  border-radius: 0.1rem;
+  background: var(--story-quality);
+  content: '';
+}
+
+.legend [data-series='utilization']::before {
+  border-color: var(--story-utilization);
+  background: repeating-linear-gradient(135deg, transparent 0 2px, var(--story-utilization) 2px 3px);
+}
+
+.legend [data-series='operations']::before {
+  border-color: var(--story-operations);
+  background: var(--accent-soft);
+}
+
+.comparison {
+  display: grid;
+  gap: 0.4rem;
+  padding: clamp(0.55rem, 1.5vw, 0.9rem);
+  border-inline-start: 3px solid var(--accent);
+}
+
+.story .comparison > p {
+  color: var(--muted);
+  font: 0.68rem/1.35 var(--mono);
+}
+
+.comparisonValues {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.4rem 0.7rem;
+  color: var(--ink);
+}
+
+.comparisonValues div {
+  display: grid;
+  gap: 0.16rem;
+  text-transform: capitalize;
+}
+
+.comparisonValues :is(div span, .delta span) {
+  font: 0.72rem/1.2 var(--mono);
+}
+
+.comparisonValues strong {
+  font: 620 clamp(1.32rem, 3vw, 2.05rem)/1 var(--mono);
+  letter-spacing: -0.065em;
+}
+
+.comparisonArrow { align-self: end; color: var(--accent); }
+
+.story .delta {
+  display: grid;
+  gap: 0.2rem;
+  align-content: end;
+  margin-inline-start: auto;
+  padding-inline-start: 0.65rem;
+  border-inline-start: 1px solid var(--line);
+  color: var(--accent);
+}
+
+.delta strong { font-size: 1.14rem; }
+
+.story[data-scroll-story='true'] .track::after {
+  display: block;
+  block-size: clamp(17rem, 48svh, 29rem);
+  content: '';
+}
+
+.stage {
+  position: sticky;
+  inset-block-start: max(calc(var(--header-height) + var(--admin-toolbar-height, 0px) + 0.7rem), 12svh);
+  display: grid;
+  grid-template-columns: minmax(11.5rem, 1fr) minmax(0, 3fr);
+  align-items: start;
+  gap: clamp(0.9rem, 2.7vw, 2rem);
+  padding: clamp(1rem, 2vw, 1.8rem);
+  border: 1px solid var(--line-glass);
+  border-radius: var(--radius);
+  background: var(--surface-subtle);
+}
+
+.narration {
+  display: grid;
+  gap: clamp(0.75rem, 1.9vw, 1.45rem);
+  min-inline-size: 0;
+}
+
+.progress {
+  block-size: 2px;
+  transform-origin: left;
+  background: var(--accent);
+}
+
+.visual {
+  display: grid;
+  min-inline-size: 0;
+  gap: 0.6rem;
+}
+
+.stage .plotCard { box-shadow: var(--shadow-small); }
+
+.animatedComparison {
+  min-inline-size: 0;
+}
+
+@media (min-width: 49rem) {
+  .story[data-scroll-story='false'] .chapters {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr) minmax(0, 0.73fr);
+  }
+}
+
+@media (forced-colors: active) {
+  .story {
+    --story-quality: CanvasText;
+    --story-utilization: CanvasText;
+    --story-operations: CanvasText;
+  }
+  .legend li::before { forced-color-adjust: none; }
+}

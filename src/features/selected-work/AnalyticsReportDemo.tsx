@@ -21,7 +21,7 @@ export function AnalyticsReportDemo() {
       if (open) setOpened(true)
       setActive(open)
     }}>
-      <summary className="ui-pill">
+      <summary id="mede-sample-report" className="ui-pill">
         {report.open}
         <span className={styles.chevron} aria-hidden="true" />
       </summary>

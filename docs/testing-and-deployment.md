@@ -41,6 +41,18 @@ Run the How I Engineer interaction tests for focus, concept navigation, chart fi
 npm test -- src/features/engineering-expertise/EngineeringExpertise.test.tsx
 ```
 
+Run the frontend demonstration browser tests for direct entry, focus restoration, report reflow, localized labels, and the comparison between main-thread and native worker execution.
+
+```sh
+npm run test:browser -- browser-tests/engineering-demos.pw.mjs
+```
+
+Run the Mede story tests against a production build for reverse scrolling, shared report values, preserved filters, and the localized static layout.
+
+```sh
+npm run test:browser -- browser-tests/mede-story.pw.mjs
+```
+
 Run the Technical Skills tests for category navigation, related tools, project links, focus restoration, and language changes.
 
 ```sh

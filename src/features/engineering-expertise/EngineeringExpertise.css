@@ -23,7 +23,7 @@
 .engineer-index ul,
 .engineer-preview ul { list-style: none; margin: 0; padding: 0; }
 .engineer-index li + li { border-top: 1px solid var(--line); }
-.engineer-index button {
+.engineer-area-button {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -40,14 +40,28 @@
 .engineer-index-name { font-size: clamp(1.15rem, 2.72vw, 2.45rem); font-weight: 575; letter-spacing: -0.042em; line-height: 1.15; }
 .engineer-index-description { grid-area: 2 / 1; color: var(--muted); font-size: 0.9rem; line-height: 1.48; }
 .engineer-index-arrow { grid-area: 1 / 2; display: block; color: var(--accent); font-size: 1rem; }
-.engineer-index button:is(:focus-visible, [aria-current], [data-preview='true']) .engineer-index-name { color: var(--accent); }
-.engineer[data-view='index'] .engineer-index button:focus { transform: none !important; }
+.engineer-area-button:is(:focus-visible, [aria-current], [data-preview='true']) .engineer-index-name { color: var(--accent); }
+.engineer[data-view='index'] .engineer-area-button:focus { transform: none !important; }
+
+.engineer-lab-shortcuts:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  padding-block-end: 1rem;
+}
+
+.engineer-lab-shortcuts .engineer-demo-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--accent);
+}
 
 .engineer[data-view='area'] .engineer-index { padding-block: 0.5rem; }
-.engineer[data-view='area'] .engineer-index button { padding-block: 0.86rem; }
+.engineer[data-view='area'] .engineer-area-button { padding-block: 0.86rem; }
 .engineer[data-view='area'] .engineer-index-name { font-size: 0.97rem; font-weight: 580; letter-spacing: -0.018em; line-height: 1.35; }
 .engineer[data-view='area'] .engineer-index-description,
-.engineer[data-view='area'] .engineer-index button:not([aria-current]) .engineer-index-arrow { display: none; }
+.engineer[data-view='area'] .engineer-area-button:not([aria-current]) .engineer-index-arrow { display: none; }
 .engineer[data-view='area'] :is(.engineer-index, .engineer-explore) { grid-column: 1 / -1; }
 .engineer[data-view='area'] .engineer-index:not(:focus-within) { display: none; }
 
@@ -209,7 +223,6 @@ ul.engineer-demo-detail { padding-inline-start: 1.95rem; }
 .engineer-component-tree ul { margin-block-start: 0.45rem; padding-inline-start: 0.65rem; border-inline-start: 1px solid var(--accent-edge); }
 .engineer-component-tree .engineer-demo-button,
 .engineer-boundaries .engineer-demo-button { font-family: var(--mono); }
-.engineer-demo-preview,
 .engineer-boundaries {
   display: flex;
   flex-wrap: wrap;
@@ -218,9 +231,7 @@ ul.engineer-demo-detail { padding-inline-start: 1.95rem; }
   padding: 0;
   list-style: none;
 }
-.engineer-demo-preview { display: grid; padding: 0.65rem; border: 1px solid var(--line-glass); }
-.engineer-demo-preview[data-layout='wide'] { grid-template-columns: repeat(auto-fit, minmax(min(6rem, 100%), 1fr)); }
-.engineer-demo-preview li { min-width: 0; padding: 0.5rem; background: var(--surface); font-size: 0.82rem; overflow-wrap: anywhere; }
+.engineer-lab-disclosure > div:not([hidden]) { margin-block-start: 0.8rem; }
 .engineer-demo-check { display: flex; gap: 0.55rem; min-height: 2.75rem; align-items: center; cursor: pointer; font-size: 0.85rem; }
 .engineer-demo-check input { flex: none; margin: 0; accent-color: var(--accent); }
 .engineer-demo-check input:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
@@ -292,7 +303,7 @@ ul.engineer-demo-detail { padding-inline-start: 1.95rem; }
 }
 
 @media (hover: hover) {
-  .engineer-index button:hover .engineer-index-name,
+  .engineer-area-button:hover .engineer-index-name,
   .engineer-concepts button:hover { color: var(--accent); }
   .engineer-back:hover { text-decoration: underline; text-underline-offset: 0.24em; }
   .engineer-demo-button:hover:not([aria-disabled='true'], [aria-pressed='true']) { background: var(--surface-raised); }
@@ -304,7 +315,7 @@ ul.engineer-demo-detail { padding-inline-start: 1.95rem; }
   .engineer-demo-button,
   .engineer-chart-bar { transition: color var(--quick) ease, border-color var(--quick) ease, background-color var(--quick) ease; }
   .engineer-index-arrow { transition: transform 260ms var(--ease-out); }
-  .engineer-index button:is(:hover, :focus-visible) .engineer-index-arrow { transform: translateX(3px); }
+  .engineer-area-button:is(:hover, :focus-visible) .engineer-index-arrow { transform: translateX(3px); }
   .engineer-preview-inner { animation: engineer-enter 220ms var(--ease-out) both; }
   .engineer-area-header p,
   .engineer-concepts,
@@ -339,7 +350,7 @@ ul.engineer-demo-detail { padding-inline-start: 1.95rem; }
 
 @media (prefers-reduced-motion: reduce) {
   /* Stop any inline Motion projection already in progress when the preference changes. */
-  .engineer-index button,
+  .engineer-area-button,
   .engineer-index-name,
   .engineer-area-header h3 { transform: none !important; opacity: 1 !important; }
   .engineer[data-view='area'] .engineer-preview { visibility: hidden; }

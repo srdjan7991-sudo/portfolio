@@ -49,6 +49,8 @@ Read **What I built** for the Mede Analytics contribution, then use the numbered
 3. **Read the case study** covers the context, responsibilities, approach, implementation, validation, and value.
 4. **Kterio** shows the React and API integration work alongside the C# endpoints and service logic.
 
+In **From data to decision**, scroll to see the report's coverage cells become grouped bars. Keep scrolling to compare April and June Operations, or use **Skip to the sample report** to jump to the controls. [Analytics walkthrough](docs/guide/analytics-report.md#from-data-to-decision)
+
 ## Analytics Report Demo
 
 ![The Operations report for April through June with markers for filters, the summary, the chart, and the monthly table.](docs/screenshots/analytics--report-filtered.webp)
@@ -77,6 +79,8 @@ The demo uses synthetic portfolio data. See bar selection, month comparison, and
 3. Both checks pass. Select **Remove the quantity limit** and run them again. The check at the limit now reports the difference between the expected and actual quantities.
 
 Try filtering a state example, changing the sample range of a chart, simulating API responses, and inspecting module boundaries. [Engineering examples guide](docs/guide/engineering-and-experience.md#how-i-engineer)
+
+Under **Frontend Engineering**, use **Compare layouts** to resize a working report or **Compare execution** to measure the same calculation on the main thread and in a worker. [Frontend demonstrations](docs/guide/engineering-and-experience.md#compare-layouts-and-execution)
 
 ## Professional Experience
 

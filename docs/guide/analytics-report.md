@@ -13,7 +13,14 @@ The compact **Analytics overview** illustrates a reporting layout with synthetic
 
 ![The Selected Work preview mid-scroll, with a marker where the chart lines are being drawn.](../screenshots/work--diagram-scroll.webp)
 
-Choose **Try a sample report** under Mede Analytics to open the separate interactive demo. It uses synthetic data created for the portfolio.
+## From data to decision
+
+1. Start at **Read the coverage**. The scene uses the same six months and three categories as the sample report. A dashed cell represents a missing observation.
+2. Scroll through **Group by month** to follow the same reported values from the cells into a grouped bar chart. Scroll upward to retrace the change.
+3. At **Compare April and June**, follow the bracket between the Operations bars. April's 24 and June's 30 give a difference of **+6** reports, or **+25%**.
+4. Use **Skip to the sample report** to jump to its disclosure. Open **Try a sample report** to explore filters, bars, and the table.
+
+On phones, short or very tall viewports, and with reduced motion, the coverage table, grouped chart, and comparison are arranged in reading order. The presentation uses synthetic data created for the portfolio.
 
 ## Filter the report
 

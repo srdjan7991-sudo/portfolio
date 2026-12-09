@@ -9,7 +9,7 @@ test('opens an area, navigates concepts from the keyboard, and restores focus on
   const user = userEvent.setup()
   render(<EngineeringExpertise />)
   const nav = screen.getByRole('navigation', { name: 'Engineering areas' })
-  expect(within(nav).getAllByRole('button')).toHaveLength(5)
+  expect(within(nav).getAllByRole('button')).toHaveLength(7)
   const frontend = within(nav).getByRole('button', { name: /Frontend Engineering/ })
   await user.tab()
   expect(frontend).toHaveFocus()
@@ -171,6 +171,37 @@ function LanguageControl() {
   const { setLanguage } = useLanguage()
   return <button type="button" onClick={() => setLanguage('sr')}>Serbian</button>
 }
+
+test('opens each lab directly and restores focus to the shortcut on return', async () => {
+  const user = userEvent.setup()
+  try {
+    render(<LanguageProvider><LanguageControl /><EngineeringExpertise /></LanguageProvider>)
+    const layouts = screen.getByRole('button', { name: 'Compare layouts' })
+    layouts.focus()
+    await user.keyboard('{Enter}')
+    const responsive = screen.getByRole('tabpanel', { name: 'Responsive interfaces' })
+    expect(responsive).toHaveFocus()
+    expect(await within(responsive).findByRole('slider', { name: 'Preview width' })).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'All areas' }))
+    expect(layouts).toHaveFocus()
+
+    await user.click(screen.getByRole('button', { name: 'Serbian' }))
+    const execution = screen.getByRole('button', { name: 'Uporedi izvršavanja' })
+    await user.click(execution)
+    const performance = screen.getByRole('tabpanel', { name: 'Performanse' })
+    expect(performance).toHaveFocus()
+    expect(within(performance).getByRole('button', { name: 'Uporedi glavnu nit i worker' })).toHaveAttribute('aria-expanded', 'true')
+    const lab = await within(performance).findByRole('region', { name: 'Glavna nit i Web Worker' })
+    expect(within(lab).getByRole('status')).toHaveTextContent('Izaberi obim i pokreni jedan proračun.')
+    const back = screen.getByRole('button', { name: 'Sve oblasti' })
+    await user.click(back)
+    expect(execution).toHaveFocus()
+  } finally {
+    localStorage.clear()
+    document.documentElement.lang = 'en'
+    document.title = ''
+  }
+})
 
 test('compares both rules at the same limit and keeps the open comparison in Serbian', async () => {
   const user = userEvent.setup()
