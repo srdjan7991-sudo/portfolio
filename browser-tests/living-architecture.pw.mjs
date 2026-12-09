@@ -49,17 +49,20 @@ test('renders five different, reversible frames while the stage stays in view', 
   await openScene(page)
   const images = []
   const positions = [0.07, 0.34, 0.58, 0.76, 0.99]
+  let assemblyScroll
   for (const [phase, position] of positions.entries()) {
     await seek(page, position)
     await expect(track(page)).toHaveAttribute('data-phase', String(phase))
     const block = await stage(page).boundingBox()
     expect(block.y).toBeGreaterThanOrEqual(70)
     expect(block.y + block.height).toBeLessThan(930)
-    images.push(await canvas(page).screenshot())
+    if (phase === 1) assemblyScroll = await page.evaluate(() => scrollY)
+    images.push(await artwork(page))
   }
   expect(new Set(images.map(image => image.toString('base64'))).size).toBe(5)
-  await seek(page, 0.34)
-  expect((await canvas(page).screenshot()).equals(images[1])).toBe(true)
+  await page.evaluate(top => scrollTo({ top, behavior: 'instant' }), assemblyScroll)
+  await expect(track(page)).toHaveAttribute('data-phase', '1')
+  await expect.poll(async () => (await artwork(page)).equals(images[1])).toBe(true)
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
   await expect(track(page)).toHaveAttribute('data-phase', '0')
   await seek(page, 0.99)
