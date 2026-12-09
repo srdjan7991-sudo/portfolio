@@ -14,6 +14,13 @@
 
 Open **Expertise** from the header to find five engineering areas. Choose an area, then select a concept tab for a specific task. For example, **Maintainable change** starts at the repository snippet and **Regression prevention** starts with the test and both quantity rules visible. Use the left and right arrow keys to switch focused tabs. **All areas** returns focus to the selected area in the index.
 
+### Compare layouts and execution
+
+1. Choose **Compare layouts** under **Frontend Engineering** to open **Responsive interfaces** directly. Select a report filter. Change **Preview width** or use a width preset. The summary, chart, and results still reflect the same selection.
+2. Turn on **Long labels** and compare **Fixed row** with **Adaptive layout**. Watch the overflow reading as the toolbar changes. In the fixed example, the controls remain reachable by scrolling inside the report.
+3. Choose **All areas**, then **Compare execution** to open the Performance comparison. Pick a workload and run it on the main thread and in the worker.
+4. Try **Move the probe** while a run is active. Compare the measured timings and check that both runs produced the same result. Timing varies by browser and device. The comparison uses a synthetic workload that runs in the browser.
+
 ### Run the quantity checks
 
 1. Open **Testing & Quality** (1). The **Component tests** tab opens with the implementation visible and the quantity set to 2.
@@ -37,7 +44,7 @@ Open **Expertise** from the header to find five engineering areas. Choose an are
 | API Integration | Choose **Simulate error**, wait for **Request failed**, then choose **Simulate success** to see the successful response. Select **Reset** while a simulated request is in progress to return to **Ready to send**. |
 | Application Architecture | With **Separate modules** selected, choose **View**, **Service**, or **Repository** to read each module. Select **One module** to see the combined code. |
 
-Under **Frontend Engineering**, try **Narrow** and **Wide** in **Responsive interfaces**. On a wide screen the examples switch between stacked and side-by-side panels. In **Accessibility**, open **Filter options**, press **Tab** to reach **Include completed items**, and press **Space** to toggle it. In **Performance**, use **Next page** and **Previous page** to page through four rows at a time, or choose **All rows** to see all 16.
+Under **Frontend Engineering**, open **Filter options** in **Accessibility**, press **Tab** to reach **Include completed items**, and press **Space** to toggle it. In **Performance**, use **Next page** and **Previous page** to page through four rows at a time, or choose **All rows** to see all 16.
 
 ## Professional Experience
 

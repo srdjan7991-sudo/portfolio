@@ -1,19 +1,20 @@
 import { useRef, useState } from 'react'
-import type { KeyboardEvent } from 'react'
+import type { KeyboardEvent, RefObject } from 'react'
 import { useLanguage } from '../../i18n/language'
 import { conceptExercises } from './conceptExercises'
 import { engineeringAreas } from './engineeringAreas'
-import type { EngineeringArea, EngineeringConcept } from './engineeringAreas'
+import type { EngineeringArea, EngineeringConcept, FrontendLab } from './engineeringAreas'
 import { ArchitectureDemo } from './ArchitectureDemo'
 import { FrontendDemo } from './FrontendDemo'
 import { QualityDemo } from './QualityDemo'
 import { RequestDemo } from './RequestDemo'
 import { VisualizationDemo } from './VisualizationDemo'
 
-function renderDemo(area: EngineeringArea, index: number) {
+function renderDemo(area: EngineeringArea, index: number, reducedMotion: boolean, openPerformanceOnMount: boolean) {
   switch (area) {
     case 'frontend':
-      return <FrontendDemo concept={engineeringAreas.frontend[index]} />
+      return <FrontendDemo concept={engineeringAreas.frontend[index]} reducedMotion={reducedMotion}
+        openPerformanceOnMount={openPerformanceOnMount} />
     case 'visualization':
       return <VisualizationDemo />
     case 'integration':
@@ -29,14 +30,26 @@ function renderDemo(area: EngineeringArea, index: number) {
   }
 }
 
-export function EngineeringWorkspace({ area }: { area: EngineeringArea }) {
+export function EngineeringWorkspace({ area, reducedMotion, initialLab, panelRef }: {
+  area: EngineeringArea
+  reducedMotion: boolean
+  initialLab?: FrontendLab
+  panelRef: RefObject<HTMLDivElement | null>
+}) {
   const { language, text: { expertise } } = useLanguage()
   const concepts: readonly EngineeringConcept[] = engineeringAreas[area]
-  const [selectedIndex, setSelectedIndex] = useState(0)
+  const [{ selectedIndex, openPerformanceOnMount }, setSelection] = useState(() => ({
+    selectedIndex: initialLab && area === 'frontend' ? engineeringAreas.frontend.indexOf(initialLab) : 0,
+    openPerformanceOnMount: initialLab === 'performance',
+  }))
   const buttons = useRef<Partial<Record<EngineeringConcept, HTMLButtonElement | null>>>({})
   const selected = concepts[selectedIndex]
   const activeConcept = expertise.concepts[selected]
   const exercise = conceptExercises[language][selected]
+
+  function selectIndex(index: number) {
+    if (index !== selectedIndex) setSelection({ selectedIndex: index, openPerformanceOnMount: false })
+  }
 
   function onTabKey(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
@@ -49,7 +62,7 @@ export function EngineeringWorkspace({ area }: { area: EngineeringArea }) {
       default: return
     }
     event.preventDefault()
-    setSelectedIndex(next)
+    selectIndex(next)
     buttons.current[concepts[next]]?.focus()
   }
 
@@ -67,13 +80,13 @@ export function EngineeringWorkspace({ area }: { area: EngineeringArea }) {
             aria-selected={selected === id}
             aria-controls="engineer-concept-panel"
             onKeyDown={event => onTabKey(event, index)}
-            onClick={() => setSelectedIndex(index)}
+            onClick={() => selectIndex(index)}
           >
             {expertise.concepts[id].title}
           </button>
         ))}
       </div>
-      <div id="engineer-concept-panel" className="engineer-concept-panel" role="tabpanel" tabIndex={0}
+      <div ref={panelRef} id="engineer-concept-panel" className="engineer-concept-panel" role="tabpanel" tabIndex={0}
         aria-labelledby={`engineer-concept-${selected}`}>
         <div className="engineer-concept-content">
           <div className="engineer-concept-notes" key={selected}>
@@ -83,7 +96,7 @@ export function EngineeringWorkspace({ area }: { area: EngineeringArea }) {
           <div className="engineer-demo">
             <h5 className="engineer-label">{expertise.demo}</h5>
             {exercise && <p className="engineer-exercise">{exercise}</p>}
-            {renderDemo(area, selectedIndex)}
+            {renderDemo(area, selectedIndex, reducedMotion, openPerformanceOnMount)}
           </div>
         </div>
       </div>

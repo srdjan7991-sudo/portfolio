@@ -2,6 +2,7 @@ import { PortfolioSection } from '../../components/shared/PortfolioSection'
 import { TechnologyTags } from '../../components/shared/TechnologyTags'
 import { useLanguage } from '../../i18n/language'
 import { AnalyticsReportDemo } from './AnalyticsReportDemo'
+import { AnalyticsStory } from './analytics-story/AnalyticsStory'
 import './SelectedWork.css'
 
 const seriesAPath = 'M0 161 C40 166 67 130 112 137 S178 155 224 120 S287 76 320 92 S390 108 432 66 S505 90 544 48 S610 60 640 21'
@@ -71,6 +72,7 @@ export function SelectedWork() {
             </dl>
           </details>
           <AnalyticsPreview />
+          <AnalyticsStory />
           <AnalyticsReportDemo />
         </article>
         <article id="work-kterio" className="selected-work-secondary-project" tabIndex={-1} aria-labelledby="work-kterio-title">

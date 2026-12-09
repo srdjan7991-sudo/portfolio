@@ -195,7 +195,9 @@ test('marks the matching table cell until the reader clears it or changes the re
 test('maps coverage and compares reported Operations counts on the same scale in both languages', async () => {
   const user = userEvent.setup()
   render(<LanguageProvider><LanguageSwitch /><SelectedWork /></LanguageProvider>)
-  await user.click(screen.getByText('Try a sample report', { selector: 'summary' }))
+  const disclosure = screen.getByText('Try a sample report', { selector: 'summary' })
+  const report = within(disclosure.parentElement!)
+  await user.click(disclosure)
   const coverage = await screen.findByRole('table', { name: 'Coverage by category' })
   const operations = within(coverage).getByRole('rowheader', { name: 'Operations' }).closest('tr')!
   expect(within(operations).getAllByRole('cell', { name: 'Unreported' })).toHaveLength(3)
@@ -210,7 +212,7 @@ test('maps coverage and compares reported Operations counts on the same scale in
   expect(to).toHaveValue('5')
   expect(screen.getByText('Shared count scale')).toHaveTextContent('0–140')
   expect(screen.getByText('Difference')).toHaveTextContent('+6')
-  expect(screen.getByText('+25%')).toBeVisible()
+  expect(report.getByText('+25%')).toBeVisible()
 
   await user.selectOptions(to, '3')
   await user.selectOptions(to, '5')
@@ -224,7 +226,7 @@ test('maps coverage and compares reported Operations counts on the same scale in
   expect(screen.getByRole('combobox', { name: 'Početni mesec' })).toHaveValue('3')
   expect(screen.getByRole('combobox', { name: 'Mesec za poređenje' })).toHaveValue('5')
   expect(screen.getByText('Razlika')).toHaveTextContent('+6')
-  expect(screen.getByText(/\+25\s?%/)).toBeVisible()
+  expect(report.getByText(/\+25\s?%/)).toBeVisible()
 })
 
 test.each([

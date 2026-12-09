@@ -1,6 +1,10 @@
-import { useId, useState } from 'react'
+import { Component, lazy, Suspense, useId, useState } from 'react'
+import type { ReactNode } from 'react'
 import { useLanguage } from '../../i18n/language'
 import type { engineeringAreas } from './engineeringAreas'
+
+const ResponsiveLab = lazy(() => import('./responsive-lab/ResponsiveLab').then(module => ({ default: module.ResponsiveLab })))
+const PerformanceLab = lazy(() => import('./performance-lab/PerformanceLab').then(module => ({ default: module.PerformanceLab })))
 
 const reportParts = ['FilterBar', 'ResultSummary', 'ResultList'] as const
 type ReportPart = 'ReportWorkspace' | typeof reportParts[number]
@@ -29,12 +33,6 @@ const copy = {
     items: { navigation: 'Keyboard navigation', contrast: 'Color contrast', breakpoints: 'Layout breakpoints', loading: 'Loading states' },
     visible: 'Visible',
     done: 'Done',
-    layout: 'Preview width',
-    compact: 'Narrow',
-    wide: 'Wide',
-    regions: ['Filters', 'Summary', 'Results'],
-    compactNote: 'A single column preserves the reading order on narrow screens.',
-    wideNote: 'A wider layout uses the extra space while keeping the same reading order.',
     disclosure: 'Filter options',
     includeDone: 'Include completed items',
     disclosureNote: 'Activate the button with Enter or Space. Its expanded state tells assistive technology when the options are visible.',
@@ -46,6 +44,9 @@ const copy = {
     nextPage: 'Next page',
     previousPage: 'Previous page',
     row: 'Result',
+    compareThreads: 'Compare main thread and worker',
+    loadingDemo: 'Loading demonstration…',
+    demoUnavailable: 'The demonstration could not load. Reload the page to try again.',
   },
   sr: {
     tree: 'Hijerarhija komponenti izveštaja',
@@ -60,12 +61,6 @@ const copy = {
     items: { navigation: 'Navigacija tastaturom', contrast: 'Kontrast boja', breakpoints: 'Prelomne tačke rasporeda', loading: 'Stanja učitavanja' },
     visible: 'Prikazane',
     done: 'Završene',
-    layout: 'Širina pregleda',
-    compact: 'Usko',
-    wide: 'Široko',
-    regions: ['Filteri', 'Sažetak', 'Rezultati'],
-    compactNote: 'Jedna kolona čuva redosled čitanja na uskim ekranima.',
-    wideNote: 'Širi raspored koristi dodatni prostor uz isti redosled čitanja.',
     disclosure: 'Opcije filtriranja',
     includeDone: 'Uključi završene stavke',
     disclosureNote: 'Aktiviraj dugme tasterom Enter ili razmaknicom. Asistivna tehnologija može da najavi da li su opcije vidljive.',
@@ -77,10 +72,27 @@ const copy = {
     nextPage: 'Sledeća stranica',
     previousPage: 'Prethodna stranica',
     row: 'Rezultat',
+    compareThreads: 'Uporedi glavnu nit i worker',
+    loadingDemo: 'Učitavanje demonstracije…',
+    demoUnavailable: 'Demonstracija se nije učitala. Osveži stranicu za ponovni pokušaj.',
   },
 }
 
 type FrontendCopy = typeof copy.en
+
+class LabBoundary extends Component<{ text: FrontendCopy; children: ReactNode }, { unavailable: boolean }> {
+  state = { unavailable: false }
+
+  static getDerivedStateFromError() {
+    return { unavailable: true }
+  }
+
+  render() {
+    const { text, children } = this.props
+    if (this.state.unavailable) return <output className="engineer-demo-detail">{text.demoUnavailable}</output>
+    return <Suspense fallback={<output>{text.loadingDemo}</output>}>{children}</Suspense>
+  }
+}
 
 function ComponentTree({ text, initialPart }: { text: FrontendCopy; initialPart: ReportPart }) {
   const [selectedPart, setSelectedPart] = useState(initialPart)
@@ -138,23 +150,6 @@ function SharedState({ text }: { text: FrontendCopy }) {
   )
 }
 
-function ResponsivePreview({ text }: { text: FrontendCopy }) {
-  const [wide, setWide] = useState(false)
-
-  return (
-    <>
-      <fieldset className="engineer-demo-controls" aria-label={text.layout}>
-        <button type="button" className="engineer-demo-button" aria-pressed={!wide} onClick={() => setWide(false)}>{text.compact}</button>
-        <button type="button" className="engineer-demo-button" aria-pressed={wide} onClick={() => setWide(true)}>{text.wide}</button>
-      </fieldset>
-      <ul className="engineer-demo-preview" data-layout={wide ? 'wide' : 'compact'}>
-        {text.regions.map(region => <li key={region}>{region}</li>)}
-      </ul>
-      <p>{wide ? text.wideNote : text.compactNote}</p>
-    </>
-  )
-}
-
 function DisclosurePreview({ text }: { text: FrontendCopy }) {
   const contentId = useId()
   const [expanded, setExpanded] = useState(false)
@@ -208,15 +203,43 @@ function RenderPreview({ text }: { text: FrontendCopy }) {
   )
 }
 
-export function FrontendDemo({ concept }: { concept: (typeof engineeringAreas.frontend)[number] }) {
+function PerformanceExercise({ text, initiallyOpen }: { text: FrontendCopy; initiallyOpen: boolean }) {
+  const [open, setOpen] = useState(initiallyOpen)
+  const comparisonId = useId()
+
+  return (
+    <>
+      <div className="engineer-lab-disclosure">
+        <button className="engineer-demo-button" type="button" aria-expanded={open} aria-controls={comparisonId}
+          onClick={() => setOpen(current => !current)}>
+          {text.compareThreads} <span aria-hidden="true">{open ? '−' : '+'}</span>
+        </button>
+        <div id={comparisonId} hidden={!open}>
+          {open && (
+            <LabBoundary text={text}>
+              <PerformanceLab />
+            </LabBoundary>
+          )}
+        </div>
+      </div>
+      <RenderPreview text={text} />
+    </>
+  )
+}
+
+export function FrontendDemo({ concept, reducedMotion, openPerformanceOnMount }: {
+  concept: (typeof engineeringAreas.frontend)[number]
+  reducedMotion: boolean
+  openPerformanceOnMount: boolean
+}) {
   const { language } = useLanguage()
   const text = copy[language]
 
   switch (concept) {
     case 'state': return <SharedState text={text} />
-    case 'responsive': return <ResponsivePreview text={text} />
+    case 'responsive': return <LabBoundary text={text}><ResponsiveLab reducedMotion={reducedMotion} /></LabBoundary>
     case 'accessibility': return <DisclosurePreview text={text} />
-    case 'performance': return <RenderPreview text={text} />
+    case 'performance': return <PerformanceExercise text={text} initiallyOpen={openPerformanceOnMount} />
     case 'reusable': return <ComponentTree key={concept} text={text} initialPart="FilterBar" />
     case 'components': return <ComponentTree key={concept} text={text} initialPart="ReportWorkspace" />
   }
