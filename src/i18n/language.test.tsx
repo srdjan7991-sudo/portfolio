@@ -61,8 +61,11 @@ test('switches by keyboard, preserves a case study and theme, and restores the s
   }
   expect(within(screen.getByRole('navigation', { name: 'Glavna navigacija' }))
     .getByRole('link', { name: 'Projekti' })).toHaveAttribute('href', '#work')
-  expect(screen.getByRole('link', { name: 'E-pošta' })).toHaveAttribute('href', expect.stringMatching(/^mailto:/))
-  expect(screen.getByRole('link', { name: 'Preuzmi CV (engleski, DOCX)' })).toHaveAttribute('download')
+  const contact = within(screen.getByRole('region', { name: 'Kontakt' }))
+  expect(contact.getByRole('link', { name: 'E-pošta' })).toHaveAttribute('href', expect.stringMatching(/^mailto:/))
+  await user.click(contact.getByRole('button', { name: 'Preuzmi CV (engleski)' }))
+  expect(contact.getByRole('link', { name: 'Word (.docx)' })).toHaveAttribute('download')
+  expect(contact.getByRole('link', { name: 'PDF (.pdf)' })).toHaveAttribute('download')
   expect(screen.getByRole('link', { name: 'Nazad na vrh' })).toBeInTheDocument()
 
   initial.unmount()

@@ -103,7 +103,7 @@ See an expanded project on mobile and how to return to it from Skills. [Professi
 
 1. **Email** opens your configured mail app.
 2. **LinkedIn** and **GitHub** open in new tabs.
-3. **Download CV** saves the English CV as a DOCX file.
+3. Select **Download CV**, then choose **Word (.docx)** or **PDF (.pdf)** to save the English CV.
 4. **Back to top** in the footer returns to the opening screen.
 
 ## Run locally
