@@ -213,7 +213,7 @@ export const en = {
     },
   },
   education: {
-    location: 'Belgrade, Serbia', courses: 'Selected Anthropic courses', date: 'August 2026',
+    location: 'Belgrade, Serbia', courses: 'Anthropic certificates', date: 'August 2026',
   },
   contact: {
     description: 'I’m interested in frontend engineering roles focused on React and TypeScript.',

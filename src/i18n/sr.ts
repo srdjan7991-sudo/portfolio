@@ -213,7 +213,7 @@ export const sr = {
     },
   },
   education: {
-    location: 'Beograd, Srbija', courses: 'Odabrani kursevi kompanije Anthropic', date: 'avgust 2026.',
+    location: 'Beograd, Srbija', courses: 'Sertifikati kompanije Anthropic', date: 'avgust 2026.',
   },
   contact: {
     description: 'Zanimaju me pozicije u frontend razvoju na kojima se radi sa Reactom i TypeScriptom.',
