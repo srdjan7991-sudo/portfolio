@@ -78,6 +78,39 @@ test('keeps the Hero and all six request stages interactive without a live respo
   await expect(scenarios).toBeFocused()
 })
 
+const cvFormats = [
+  { name: 'Word (.docx)', filename: 'Srdjan_Pajic_CV.docx' },
+  { name: 'PDF (.pdf)', filename: 'Srdjan_Pajic_CV.pdf' },
+]
+
+async function checkCvDownload(page, trigger, filename, activate) {
+  const [download] = await Promise.all([page.waitForEvent('download'), activate()])
+  expect(download.suggestedFilename()).toBe(filename)
+  const expected = await readFile(new URL(`../public/${filename}`, import.meta.url))
+  const actual = await readFile(await download.path())
+  expect(actual.equals(expected), `Downloaded bytes match ${filename}`).toBe(true)
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  await expect(trigger).toBeFocused()
+}
+
+test('downloads both CV formats by mouse and keyboard', async ({ page }) => {
+  await page.goto('./#contact')
+  const trigger = button(page, 'Download CV (English)')
+  for (const [index, { name, filename }] of cvFormats.entries()) {
+    const link = page.getByRole('link', { name, exact: true })
+    await trigger.click()
+    await expect(link).toHaveAttribute('href', `/portfolio/${filename}`)
+    await checkCvDownload(page, trigger, filename, () => link.click())
+
+    await page.keyboard.press('Enter')
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+    if (await trigger.evaluate(element => element === document.activeElement)) await page.keyboard.press('Tab')
+    if (index === 1) await page.keyboard.press('Tab')
+    await expect(link).toBeFocused()
+    await checkCvDownload(page, trigger, filename, () => page.keyboard.press('Enter'))
+  }
+})
+
 test.describe('mobile portfolio', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 
@@ -118,13 +151,14 @@ test.describe('mobile portfolio', () => {
     await expect(period).toHaveValue('firstHalf')
     await expect(category).toHaveValue('all')
 
-    const cv = page.getByRole('link', { name: /Preuzmi CV/ })
-    const downloaded = page.waitForEvent('download')
-    await cv.tap()
-    const download = await downloaded
-    expect(download.suggestedFilename()).toBe('Srdjan_Pajic_CV.docx')
-    const expectedCv = await readFile(new URL('../public/Srdjan_Pajic_CV.docx', import.meta.url))
-    expect((await readFile(await download.path())).equals(expectedCv), 'Downloaded CV bytes match the repository DOCX').toBe(true)
+    const cv = button(page, 'Preuzmi CV (engleski)')
+    for (const { name, filename } of cvFormats) {
+      await cv.tap()
+      const link = page.getByRole('link', { name, exact: true })
+      await expect(link).toBeVisible()
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+      await checkCvDownload(page, cv, filename, () => link.tap())
+    }
     await expect(page.getByRole('contentinfo').getByText('© Srdjan Pajic')).toBeVisible()
     await page.getByRole('link', { name: 'Nazad na vrh' }).tap()
     await expect(page).toHaveURL(/#top$/)

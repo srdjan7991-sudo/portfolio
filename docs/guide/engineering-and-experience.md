@@ -59,6 +59,6 @@ Under **Frontend Engineering**, open **Filter options** in **Accessibility**, pr
 
 ## Education and contact
 
-**Education** jumps to the certification and course list. Continue to **Contact** for **Email**, **LinkedIn**, **GitHub**, and **Download CV**. Email uses your configured mail handler. LinkedIn and GitHub open in new tabs. **Download CV** saves the English DOCX. Use **Back to top** in the footer to return to the Hero.
+**Education** jumps to the certification and course list. Continue to **Contact** for **Email**, **LinkedIn**, **GitHub**, and **Download CV**. Email uses your configured mail handler. LinkedIn and GitHub open in new tabs. Select **Download CV** and choose **Word (.docx)** or **PDF (.pdf)** to save the English CV. Press **Escape** to close the choices without downloading. Use **Back to top** in the footer to return to the Hero.
 
 On mobile, tap **Menu** to reveal the section links. Choosing a section closes the menu and takes you to that section. The theme and EN/SR switches are accessible in the header.
