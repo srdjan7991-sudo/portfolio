@@ -94,10 +94,10 @@ See an expanded project on mobile and how to return to it from Skills. [Professi
 
 ## Education and Contact
 
-![Education and Certifications with the professional certification and selected Anthropic courses marked.](docs/screenshots/education--overview.webp)
+![Education and Certifications showing the ITAcademy certificate and all 19 Anthropic courses.](docs/screenshots/education--overview.webp)
 
 1. Read the software engineering certification and its date.
-2. Review the selected Anthropic courses and their date.
+2. Review the 19 Anthropic courses completed in August 2026. Both CV formats include the full list.
 
 ![Contact and footer with callouts for Email, LinkedIn and GitHub, Download CV, and Back to top.](docs/screenshots/contact--overview.webp)
 
